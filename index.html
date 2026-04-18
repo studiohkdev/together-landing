@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Together — 함께 할 일</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Pretendard:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F3F4F1;
+    --text: #292921;
+    --accent: #FF823A;
+    --text-muted: #8a8a7a;
+    --card-bg: #ECEEE9;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    font-weight: 400;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 40px;
+    background: rgba(243,244,241,0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+
+  .nav-logo .icon {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .nav-logo .icon svg { width: 18px; height: 18px; fill: white; }
+
+  .lang-toggle {
+    display: flex;
+    gap: 4px;
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 4px;
+  }
+
+  .lang-btn {
+    padding: 5px 14px;
+    border-radius: 16px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .lang-btn.active {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 120px 24px 80px;
+    text-align: center;
+    position: relative;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.1s;
+  }
+
+  .hero-eyebrow .dot {
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .hero-title {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: clamp(52px, 9vw, 96px);
+    line-height: 1.0;
+    letter-spacing: -2px;
+    margin-bottom: 12px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.2s;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    font-size: clamp(16px, 2.5vw, 20px);
+    color: var(--text-muted);
+    line-height: 1.6;
+    max-width: 440px;
+    margin: 0 auto 48px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.35s;
+  }
+
+  .cta-group {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.5s;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--text);
+    color: var(--bg);
+    padding: 14px 28px;
+    border-radius: 50px;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: transform 0.2s, opacity 0.2s;
+  }
+
+  .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card-bg);
+    color: var(--text);
+    padding: 14px 28px;
+    border-radius: 50px;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: transform 0.2s, background 0.2s;
+  }
+
+  .btn-secondary:hover { background: #e0e2dc; transform: translateY(-1px); }
+
+  /* MOCKUP */
+  .mockup-section {
+    padding: 0 24px 100px;
+    display: flex;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.65s;
+  }
+
+  .phone-frame {
+    width: min(320px, 85vw);
+    background: #1a1a1a;
+    border-radius: 48px;
+    padding: 14px;
+    box-shadow:
+      0 60px 120px rgba(0,0,0,0.18),
+      0 20px 40px rgba(0,0,0,0.1),
+      inset 0 0 0 1px rgba(255,255,255,0.08);
+    position: relative;
+  }
+
+  .phone-inner {
+    background: var(--bg);
+    border-radius: 36px;
+    overflow: hidden;
+    aspect-ratio: 9/19.5;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .phone-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .status-icons { display: flex; gap: 5px; align-items: center; }
+  .status-icons span { font-size: 11px; }
+
+  .phone-notif {
+    margin: 4px 12px;
+    background: white;
+    border-radius: 16px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .notif-icon {
+    width: 30px; height: 30px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .notif-icon svg { width: 16px; height: 16px; fill: white; }
+
+  .notif-text { flex: 1; }
+  .notif-title { font-size: 11px; font-weight: 600; color: var(--text); }
+  .notif-body { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+  .notif-time { font-size: 10px; color: var(--text-muted); }
+
+  .phone-content { padding: 16px 16px; flex: 1; }
+
+  .phone-heading {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 14px;
+    color: var(--text);
+  }
+
+  .phone-heading span { color: var(--accent); }
+
+  .todo-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(41,41,33,0.07);
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .todo-check {
+    width: 20px; height: 20px;
+    border-radius: 6px;
+    border: 1.5px solid rgba(41,41,33,0.25);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .todo-check.done {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .todo-check.done svg { width: 11px; height: 11px; fill: white; }
+
+  .todo-text.done {
+    color: var(--text-muted);
+    text-decoration: line-through;
+  }
+
+  .todo-assignee {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .phone-section-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin: 14px 0 8px;
+  }
+
+  /* FEATURES */
+  .features {
+    padding: 80px 24px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(32px, 5vw, 52px);
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 56px;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .feature-card {
+    background: var(--card-bg);
+    border-radius: 24px;
+    padding: 32px 28px;
+    transition: transform 0.2s;
+  }
+
+  .feature-card:hover { transform: translateY(-3px); }
+
+  .feature-icon {
+    width: 44px; height: 44px;
+    background: var(--accent);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .feature-icon svg { width: 22px; height: 22px; fill: white; }
+  .feature-icon.light { background: var(--text); }
+
+  .feature-title {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    margin-bottom: 8px;
+  }
+
+  .feature-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* WIDGET SECTION */
+  .widget-section {
+    padding: 80px 24px;
+    background: var(--text);
+    color: var(--bg);
+    text-align: center;
+  }
+
+  .widget-section .section-label { color: var(--accent); }
+
+  .widget-section .section-title {
+    color: var(--bg);
+    margin-bottom: 24px;
+  }
+
+  .widget-section .section-sub {
+    color: rgba(243,244,241,0.6);
+    font-size: 16px;
+    line-height: 1.6;
+    max-width: 400px;
+    margin: 0 auto 48px;
+  }
+
+  .widget-preview {
+    display: inline-block;
+    background: var(--accent);
+    border-radius: 28px;
+    padding: 20px 24px;
+    text-align: left;
+    min-width: 200px;
+    box-shadow: 0 20px 60px rgba(255,130,58,0.35);
+  }
+
+  .widget-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .widget-title { font-size: 13px; font-weight: 600; color: white; }
+
+  .widget-plus {
+    width: 22px; height: 22px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-size: 14px;
+    font-weight: 300;
+  }
+
+  .widget-todo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    font-size: 13px;
+    color: white;
+  }
+
+  .widget-checkbox {
+    width: 16px; height: 16px;
+    border-radius: 5px;
+    border: 1.5px solid rgba(255,255,255,0.5);
+    flex-shrink: 0;
+  }
+
+  /* NOTIFY */
+  .notify-section {
+    padding: 100px 24px;
+    max-width: 560px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .notify-section .section-title { margin-bottom: 12px; }
+
+  .notify-section .section-sub {
+    color: var(--text-muted);
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 32px;
+  }
+
+  .email-form {
+    display: flex;
+    gap: 8px;
+    max-width: 400px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .email-input {
+    flex: 1;
+    min-width: 200px;
+    padding: 14px 20px;
+    border-radius: 50px;
+    border: 1.5px solid rgba(41,41,33,0.15);
+    background: white;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .email-input:focus { border-color: var(--accent); }
+  .email-input::placeholder { color: var(--text-muted); }
+
+  .submit-btn {
+    padding: 14px 24px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .submit-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  .success-msg {
+    display: none;
+    color: var(--accent);
+    font-size: 15px;
+    margin-top: 16px;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 32px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(41,41,33,0.1);
+    font-size: 13px;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* LANG */
+  [data-lang="en"] { display: none; }
+  body.en [data-lang="ko"] { display: none; }
+  body.en [data-lang="en"] { display: block; }
+  body.en .inline-ko { display: none; }
+  body.en .inline-en { display: inline; }
+  .inline-en { display: none; }
+
+  @media (max-width: 600px) {
+    nav { padding: 16px 20px; }
+    footer { padding: 24px 20px; flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <div class="icon">
+      <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+    </div>
+    Together
+  </div>
+  <div class="lang-toggle">
+    <button class="lang-btn active" onclick="setLang('ko')">한국어</button>
+    <button class="lang-btn" onclick="setLang('en')">English</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">
+    <span class="dot"></span>
+    <span class="inline-ko">곧 출시 예정</span>
+    <span class="inline-en">Coming soon</span>
+  </div>
+
+  <h1 class="hero-title">
+    <span class="inline-ko">둘이서,<br><em>함께</em></span>
+    <span class="inline-en">Just the<br><em>two of us</em></span>
+  </h1>
+
+  <p class="hero-sub">
+    <span data-lang="ko">할 일도, 추억도 — 함께 만들어가는 우리만의 공간</span>
+    <span data-lang="en">A shared space for your to-dos, your memories, and everything in between.</span>
+  </p>
+
+  <div class="cta-group">
+    <a href="#notify" class="btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+      <span data-lang="ko">출시 알림 받기</span>
+      <span data-lang="en">Get notified</span>
+    </a>
+    <a href="#features" class="btn-secondary">
+      <span data-lang="ko">더 알아보기</span>
+      <span data-lang="en">Learn more</span>
+    </a>
+  </div>
+</section>
+
+<!-- MOCKUP -->
+<div class="mockup-section">
+  <div class="phone-frame">
+    <div class="phone-inner">
+      <div class="phone-status">
+        <span>9:41</span>
+        <div class="status-icons">
+          <span>●●●</span>
+          <span>WiFi</span>
+          <span>🔋</span>
+        </div>
+      </div>
+
+      <div class="phone-notif">
+        <div class="notif-icon">
+          <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+        </div>
+        <div class="notif-text">
+          <div class="notif-title">지니</div>
+          <div class="notif-body">비행기 예약 완료</div>
+        </div>
+        <div class="notif-time">지금</div>
+      </div>
+
+      <div class="phone-content">
+        <div class="phone-heading">함께 할 일 <span>4</span></div>
+
+        <div class="todo-item">
+          <div class="todo-check"></div>
+          <span class="todo-text">제주도 숙소 예약</span>
+        </div>
+        <div class="todo-item">
+          <div class="todo-check"></div>
+          <span class="todo-text">병원 예약</span>
+          <span class="todo-assignee">나</span>
+        </div>
+        <div class="todo-item">
+          <div class="todo-check"></div>
+          <span class="todo-text">부모님 명절 선물 고르기</span>
+        </div>
+        <div class="todo-item">
+          <div class="todo-check"></div>
+          <span class="todo-text">집들이 장보기</span>
+        </div>
+
+        <div class="phone-section-label">완료</div>
+
+        <div class="todo-item">
+          <div class="todo-check done">
+            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+          </div>
+          <span class="todo-text done">비행기 예약</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-label">Features</div>
+  <h2 class="section-title">
+    <span data-lang="ko">작지만 확실한,<br>우리만의 것들</span>
+    <span data-lang="en">Small things,<br>just for two</span>
+  </h2>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      </div>
+      <div class="feature-title">
+        <span data-lang="ko">둘이서 함께</span>
+        <span data-lang="en">Just the two of you</span>
+      </div>
+      <div class="feature-desc">
+        <span data-lang="ko">한 명을 초대해서 함께 할 일을 공유해요. 누가 무엇을 했는지 기록이 남아요.</span>
+        <span data-lang="en">Invite one person and share your to-do list. Every task remembers who made it happen.</span>
+      </div>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon light">
+        <svg viewBox="0 0 24 24"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>
+      </div>
+      <div class="feature-title">
+        <span data-lang="ko">쌓이는 추억</span>
+        <span data-lang="en">Memories that last</span>
+      </div>
+      <div class="feature-desc">
+        <span data-lang="ko">완료된 할 일은 사라지지 않아요. 월별로 정리된 아카이브에서 함께 한 것들을 돌아봐요.</span>
+        <span data-lang="en">Completed tasks don't just vanish. Browse your shared history, organized by month.</span>
+      </div>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+      </div>
+      <div class="feature-title">
+        <span data-lang="ko">담당자 지정</span>
+        <span data-lang="en">Assign to each other</span>
+      </div>
+      <div class="feature-desc">
+        <span data-lang="ko">할 일마다 누가 할지 정할 수 있어요. 역할 분담이 자연스럽게.</span>
+        <span data-lang="en">Assign tasks to each other so it's always clear who's doing what.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WIDGET -->
+<section class="widget-section">
+  <div class="section-label">Widget</div>
+  <h2 class="section-title">
+    <span data-lang="ko">홈 화면에서<br>항상 함께</span>
+    <span data-lang="en">Your list,<br>on your home screen</span>
+  </h2>
+  <p class="section-sub">
+    <span data-lang="ko">앱을 열지 않아도 위젯으로 할 일을 확인하고 바로 체크할 수 있어요.</span>
+    <span data-lang="en">Check and complete tasks right from your home screen — no need to open the app.</span>
+  </p>
+
+  <div class="widget-preview">
+    <div class="widget-header">
+      <span class="widget-title">
+        <span data-lang="ko">함께 할 일 4</span>
+        <span data-lang="en">Together · 4</span>
+      </span>
+      <div class="widget-plus">+</div>
+    </div>
+    <div class="widget-todo">
+      <div class="widget-checkbox"></div>
+      <span data-lang="ko">제주도 숙소 예약</span>
+      <span data-lang="en">Book Jeju accommodation</span>
+    </div>
+    <div class="widget-todo">
+      <div class="widget-checkbox"></div>
+      <span data-lang="ko">병원 예약</span>
+      <span data-lang="en">Make doctor appointment</span>
+    </div>
+    <div class="widget-todo">
+      <div class="widget-checkbox"></div>
+      <span data-lang="ko">부모님 선물 고르기</span>
+      <span data-lang="en">Pick parents' gift</span>
+    </div>
+    <div class="widget-todo">
+      <div class="widget-checkbox"></div>
+      <span data-lang="ko">집들이 장보기</span>
+      <span data-lang="en">Grocery shopping</span>
+    </div>
+  </div>
+</section>
+
+<!-- NOTIFY -->
+<section class="notify-section" id="notify">
+  <div class="section-label">Coming Soon</div>
+  <h2 class="section-title">
+    <span data-lang="ko">출시 알림<br>받아보세요</span>
+    <span data-lang="en">Be the first<br>to know</span>
+  </h2>
+  <p class="section-sub">
+    <span data-lang="ko">출시되면 가장 먼저 알려드릴게요.</span>
+    <span data-lang="en">We'll let you know as soon as Together is ready.</span>
+  </p>
+
+  <div class="email-form">
+    <input class="email-input" type="email" id="emailInput"
+      placeholder="이메일 주소 / Email address">
+    <button class="submit-btn" onclick="submitEmail()">
+      <span data-lang="ko">알림 신청</span>
+      <span data-lang="en">Notify me</span>
+    </button>
+  </div>
+  <div class="success-msg" id="successMsg">
+    <span data-lang="ko">✓ 등록되었어요! 출시 때 연락드릴게요 🧡</span>
+    <span data-lang="en">✓ You're on the list! We'll be in touch 🧡</span>
+  </div>
+</section>
+
+<footer>
+  <div class="nav-logo" style="font-size:15px;">
+    <div class="icon" style="width:26px;height:26px;">
+      <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:white;"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+    </div>
+    Together
+  </div>
+  <span>
+    <span data-lang="ko">© 2025 Together. 곧 만나요 🧡</span>
+    <span data-lang="en">© 2025 Together. See you soon 🧡</span>
+  </span>
+</footer>
+
+<script>
+  function setLang(lang) {
+    document.body.classList.toggle('en', lang === 'en');
+    document.querySelectorAll('.lang-btn').forEach((btn, i) => {
+      btn.classList.toggle('active', (lang === 'ko' && i === 0) || (lang === 'en' && i === 1));
+    });
+  }
+
+  function submitEmail() {
+    const input = document.getElementById('emailInput');
+    if (!input.value || !input.value.includes('@')) {
+      input.style.borderColor = '#ff4444';
+      setTimeout(() => input.style.borderColor = '', 1500);
+      return;
+    }
+    input.parentElement.style.display = 'none';
+    document.getElementById('successMsg').style.display = 'block';
+  }
+</script>
+</body>
+</html>
